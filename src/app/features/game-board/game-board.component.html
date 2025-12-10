@@ -1,0 +1,239 @@
+<div class="game-board-container">
+  @if (gameState() === 'GAME_OVER') {
+    <!-- Game Over Screen -->
+    <div class="game-over-screen">
+      <div class="game-over-content">
+        <h1 class="game-over-title">{{ getPhaseTitle() }}</h1>
+        <p class="game-over-description">{{ getPhaseDescription() }}</p>
+
+        <div class="game-stats">
+          <div class="stat-item">
+            <span class="stat-label">Rodadas:</span>
+            <span class="stat-value">{{ currentRound() }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">{{ getRoleName('werewolf') }}s restantes:</span>
+            <span class="stat-value">{{ aliveWerewolves().length }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">{{ getRoleName('villager') }}s restantes:</span>
+            <span class="stat-value">{{ aliveVillagers().length }}</span>
+          </div>
+        </div>
+
+        <div class="game-over-players">
+          <h2 class="survivors-title">Sobreviventes</h2>
+          <div class="players-grid">
+            @for (player of alivePlayers(); track player.id) {
+              <app-avatar-card [player]="player" [showRole]="true" [isAlive]="player.status === 'ALIVE'" />
+            }
+          </div>
+        </div>
+
+        <app-action-btn
+          label="Voltar ao Lobby"
+          variant="primary"
+          size="lg"
+          (btnClick)="returnToLobby()"
+        />
+      </div>
+    </div>
+  } @else if (gameState() === 'ROLE_REVEAL' || gameState() === 'ASSIGNING_ROLES') {
+    <!-- Role Reveal Screen -->
+    <div class="role-reveal-screen">
+      <div class="role-reveal-content">
+        <h1 class="role-reveal-title">🎭 Revelação de Funções</h1>
+        <p class="role-reveal-description">
+          Cada jogador deve clicar no seu avatar para ver sua função em segredo.
+          <br />Passe o celular para cada jogador na sua vez!
+        </p>
+
+        <div class="players-grid role-reveal-grid">
+          @for (player of players(); track player.id) {
+            <div 
+              class="role-reveal-card"
+              [class.revealed]="player.hasSeenRole"
+              (click)="onRevealRole(player)"
+            >
+              <app-avatar-card 
+                [player]="player" 
+                [showRole]="false"
+                [clickable]="!player.hasSeenRole"
+                [isAlive]="player.status === 'ALIVE'"
+              />
+              @if (player.hasSeenRole) {
+                <div class="seen-badge">✓ Viu</div>
+              } @else {
+                <div class="tap-badge z-10">👆 Toque para ver</div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (allPlayersHaveSeenRoles()) {
+          <div class="start-night-section">
+            <p class="all-seen-message">✅ Todos os jogadores viram suas funções!</p>
+            <app-action-btn
+              label="🌙 Iniciar Noite"
+              variant="primary"
+              size="lg"
+              (btnClick)="startNightPhase()"
+            />
+          </div>
+        } @else {
+          <p class="waiting-message">
+            Aguardando {{ getRemainingPlayersCount() }} jogador(es) ver sua função...
+          </p>
+        }
+      </div>
+    </div>
+  } @else {
+    <!-- Active Game Screen -->
+    <div class="game-active">
+      <!-- Header -->
+      <header class="game-header">
+        <div class="phase-info">
+          <h1 class="phase-title">{{ getPhaseTitle() }}</h1>
+          <p class="phase-description">{{ getPhaseDescription() }}</p>
+        </div>
+
+
+        <!-- Stats -->
+        <div class="game-stats-inline">
+          <span class="stat-inline">Rodada {{ currentRound() }}</span>
+          <span class="stat-inline">🐺 {{ aliveWerewolves().length }}</span>
+          <span class="stat-inline">👥 {{ aliveVillagers().length }}</span>
+        </div>
+      </header>
+
+      <!-- Current Player Role Card -->
+      @if (currentPlayer() && getCurrentPlayerRole(); as role) {
+        <section class="role-card-section">
+          <div class="role-card">
+            <img
+              [src]="role.imageUrl"
+              [alt]="role.displayName"
+              class="role-image"
+            />
+            <div class="role-info">
+              <h3 class="role-name">{{ role.displayName }}</h3>
+              <p class="role-description">{{ role.description }}</p>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Players Grid -->
+      <section class="players-section">
+        <h2 class="section-title">Jogadores</h2>
+        <div class="players-grid">
+          @for (player of players(); track player.id) {
+            <div
+              class="player-wrapper"
+              [class.selected]="isPlayerSelected(player.id)"
+              [class.clickable]="canSelectPlayer(player)"
+            >
+              <app-avatar-card
+                [player]="player"
+                [showRole]="shouldShowRole(player)"
+                [clickable]="canSelectPlayer(player)"
+                [selected]="isPlayerSelected(player.id)"
+                [isAlive]="player.status === 'ALIVE'"
+                (btnClick)="selectPlayer(player)"
+              />
+              @if (player.votedFor && gameState() === 'VOTING') {
+                <div class="vote-indicator">Votou</div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-section">
+        @if (gameState() === 'VOTING') {
+          <app-action-btn
+            label="Confirmar Voto"
+            variant="accent"
+            size="lg"
+            [disabled]="!canConfirmAction()"
+            (btnClick)="confirmAction()"
+          />
+        }
+        
+        @if (gameState() === 'NIGHT') {
+          <!-- Ações noturnas baseadas no turno do jogador -->
+          @if (isLocalPlayersTurn()) {
+            <div class="night-actions">
+              @if (currentPlayer()?.roleId === 'villager' || currentPlayer()?.roleId === 'hunter') {
+                <!-- Goblins e Esqueletos Gigantes só precisam pular rodada -->
+                <app-action-btn
+                  label="Pular Rodada"
+                  variant="primary"
+                  size="lg"
+                  (btnClick)="skipTurn()"
+                />
+              } @else {
+                <!-- Jogadores com ações especiais -->
+                <!-- Botão sempre aparece, mas fica desabilitado quando não há alvos válidos ou já agiu -->
+                <app-action-btn
+                  [label]="getNightActionLabel()"
+                  variant="accent"
+                  size="lg"
+                  [disabled]="!canConfirmAction() || !hasValidTargets() || !!currentPlayer()?.hasActedThisPhase"
+                  (btnClick)="confirmAction()"
+                />
+                
+                @if (canSkipTurn()) {
+                  <app-action-btn
+                    label="Pular Turno"
+                    variant="ghost"
+                    size="md"
+                    (btnClick)="skipTurn()"
+                  />
+                }
+              }
+            </div>
+          } @else {
+            <div class="waiting-turn">
+              <p class="waiting-text">{{ getWaitingMessage() }}</p>
+              @if (shouldShowPassDevice()) {
+                <app-action-btn
+                  label="Passar Dispositivo"
+                  variant="primary"
+                  size="lg"
+                  (btnClick)="passToNextPlayer()"
+                />
+              }
+            </div>
+          }
+        }
+
+        @if (gameState() === 'DAY') {
+          <app-action-btn
+            label="Iniciar Votação"
+            variant="primary"
+            size="lg"
+            (btnClick)="nextPhase()"
+          />
+        }
+
+        <app-action-btn
+          label="Sair do Jogo"
+          variant="secondary"
+          size="md"
+          (btnClick)="returnToLobby()"
+        />
+      </section>
+    </div>
+  }
+  
+  <!-- Player Handoff Overlay -->
+  @if (showHandoff()) {
+    <app-player-handoff
+      [nextPlayerName]="handoffPlayerName()"
+      [message]="'É sua vez de agir!'"
+      (confirm)="onHandoffConfirm()"
+    />
+  }
+</div>

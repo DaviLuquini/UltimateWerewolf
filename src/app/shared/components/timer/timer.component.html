@@ -1,0 +1,32 @@
+<div class="timer-container">
+  <!-- Circular Progress -->
+  <div class="timer-circle">
+    <svg class="progress-ring" width="120" height="120">
+      <circle
+        class="progress-ring-bg"
+        stroke="var(--card-bg)"
+        stroke-width="8"
+        fill="transparent"
+        r="52"
+        cx="60"
+        cy="60"
+      />
+      <circle
+        class="progress-ring-progress"
+        stroke="var(--primary-color)"
+        stroke-width="8"
+        fill="transparent"
+        r="52"
+        cx="60"
+        cy="60"
+        [style.stroke-dasharray]="2 * Math.PI * 52"
+        [style.stroke-dashoffset]="2 * Math.PI * 52 * (1 - progressPercentage() / 100)"
+      />
+    </svg>
+
+    <!-- Time Display -->
+    <div class="timer-display">
+      <span class="timer-text">{{ formatTime(minutes()) }}:{{ formatTime(seconds()) }}</span>
+    </div>
+  </div>
+</div>

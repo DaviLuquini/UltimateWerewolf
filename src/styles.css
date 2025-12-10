@@ -1,1 +1,61 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+/* ==========================================================================
+   TAILWIND v4 THEME CONFIGURATION
+   Mapeia variáveis CSS nativas para classes utilitárias do Tailwind.
+   Ex: bg-theme-primary, text-theme-font, border-theme-accent
+   ========================================================================== */
+
+@theme {
+  /* Cores do Tema */
+  --color-theme-bg: var(--theme-bg);
+  --color-theme-primary: var(--theme-primary);
+  --color-theme-secondary: var(--theme-secondary);
+  --color-theme-accent: var(--theme-accent);
+  --color-card-bg: var(--card-bg);
+  --color-theme-text: var(--theme-text);
+  --color-theme-danger: var(--theme-danger);
+  --color-theme-success: var(--theme-success);
+
+  /* Fonte do Tema */
+  --font-theme-font: var(--theme-font), sans-serif;
+
+  /* Background Pattern */
+  --image-theme-pattern: var(--theme-pattern);
+}
+
+/* ==========================================================================
+   DEFAULT VALUES (Fallback)
+   Valores padrão caso nenhum tema seja carregado
+   ========================================================================== */
+
+:root {
+  /* Cores */
+  --theme-bg: #1a1a2e;
+  --theme-primary: #e94560;
+  --theme-secondary: #533483;
+  --theme-accent: #f39c12;
+  --card-bg: #16213e;
+  --theme-text: #eaeaea;
+  --theme-danger: #e74c3c;
+  --theme-success: #27ae60;
+
+  /* Tipografia */
+  --theme-font: 'Supercell Magic', 'Clash Display', 'Arial';
+
+  /* Background */
+  --theme-pattern: none;
+}
+
+/* ==========================================================================
+   GLOBAL STYLES
+   ========================================================================== */
+
+html,
+body {
+  @apply min-h-screen bg-theme-bg text-theme-text font-theme-font antialiased;
+}
+
+* {
+  @apply box-border;
+}

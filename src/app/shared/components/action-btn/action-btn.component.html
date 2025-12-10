@@ -1,0 +1,24 @@
+<button
+  type="button"
+  [disabled]="disabled() || loading()"
+  [class]="baseClasses"
+  [ngClass]="[
+    variantClasses[variant()],
+    sizeClasses[size()],
+    fullWidth() ? 'w-full' : ''
+  ]"
+  (click)="onClick()"
+>
+  @if (loading()) {
+    <span class="animate-spin">⏳</span>
+  } @else if (icon()) {
+    <span>{{ icon() }}</span>
+  }
+
+  @if (label()) {
+    <span>{{ label() }}</span>
+  }
+
+  <ng-content />
+</button>
+

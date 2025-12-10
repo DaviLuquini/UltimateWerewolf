@@ -1,0 +1,40 @@
+<div
+  class="relative w-32 h-40 rounded-xl border-4 shadow-lg flex flex-col items-center justify-end overflow-hidden transition-all duration-300 cursor-pointer"
+  [class.border-theme-primary]="isAlive()" [class.border-gray-500]="!isAlive()" [class.grayscale]="!isAlive()"
+  [class.opacity-60]="!isAlive()" [class.ring-4]="isSelected() || selected()"
+  [class.ring-theme-accent]="isSelected() || selected()"
+  [class.hover:scale-105]="(isClickable() || clickable()) && isAlive()"
+  [class.hover:shadow-theme-primary/30]="(isClickable() || clickable()) && isAlive()"
+  [class.cursor-not-allowed]="!(isClickable() || clickable())" (click)="onCardClick()">
+  <!-- Background Image -->
+  <img [src]="avatarUrl()" [alt]="player().name" class="absolute inset-0 w-full h-full object-cover" />
+
+  <!-- Overlay gradient -->
+  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+
+  <!-- Player Name -->
+  <div
+    class="z-10 w-full bg-card-bg/90 backdrop-blur-sm text-theme-text text-center text-sm font-bold p-2 font-theme-font truncate">
+    {{ player().name }}
+  </div>
+
+  <!-- Role Badge (quando visível) -->
+  @if (showRole() && player().roleId) {
+  <div class="absolute top-2 right-2 w-8 h-8 bg-theme-primary rounded-full 
+      flex items-center justify-center shadow-lg animate-bounce">
+    <span class="text-xs font-bold text-white">
+      {{ player().name.charAt(0).toUpperCase() }}
+    </span>
+  </div>
+  }
+
+  <!-- Status Indicator - Dead -->
+  @if (!isAlive()) {
+  <div class="absolute inset-0 bg-black/70 flex flex-col items-center justify-center">
+    <div class="text-6xl mb-2">💀</div>
+    <div class="text-white text-xs font-bold uppercase tracking-wider bg-red-600 px-3 py-1 rounded">
+      Morto
+    </div>
+  </div>
+  }
+</div>

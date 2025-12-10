@@ -1,0 +1,70 @@
+<div class="lobby-container">
+    <!-- Header -->
+    <header class="lobby-header">
+        <img [src]="currentTheme().assets.logo" alt="Logo" class="logo" />
+        <h1 class="title">Sala de Espera</h1>
+    </header>
+
+    <!-- Theme Selector -->
+    <section class="theme-selector">
+        <h2 class="section-title">Selecione o Tema</h2>
+        <div class="theme-buttons">
+            @for (theme of availableThemes; track theme.id) {
+            <app-action-btn [label]="theme.name" [variant]="currentTheme().id === theme.id ? 'primary' : 'secondary'"
+                [size]="'md'" (btnClick)="switchTheme(theme.id)" />
+            }
+        </div>
+    </section>
+
+    <!-- Add Player Form -->
+    <section class="add-player-section">
+        <h2 class="section-title">Adicionar Jogador</h2>
+        <div class="add-player-form">
+            <input type="text" class="player-input" placeholder="Nome do jogador..." [value]="playerName()"
+                (input)="playerName.set($any($event.target).value)" (keypress)="onKeyPress($event)"
+                [disabled]="isAddingPlayer()" />
+            <app-action-btn label="Adicionar" variant="accent" size="md"
+                [disabled]="!playerName().trim() || isAddingPlayer()" [loading]="isAddingPlayer()"
+                (btnClick)="addPlayer()" />
+        </div>
+    </section>
+
+    <!-- Players List -->
+    <section class="players-section">
+        <h2 class="section-title">
+            Jogadores ({{ players().length }}/{{ config().maxPlayers }})
+        </h2>
+
+        @if (players().length === 0) {
+        <div class="empty-state">
+            <p class="empty-message">Nenhum jogador na sala ainda.</p>
+            <p class="empty-hint">Adicione jogadores para começar!</p>
+        </div>
+        } @else {
+        <div class="players-grid">
+            @for (player of players(); track player.id) {
+            <div class="player-card-wrapper">
+                <app-avatar-card [player]="player" [showRole]="false" [clickable]="canRemovePlayer()"
+                    (btnClick)="removePlayer(player.id)" />
+                @if (canRemovePlayer()) {
+                <button class="remove-btn" (click)="removePlayer(player.id)" aria-label="Remover jogador">
+                    ✕
+                </button>
+                }
+            </div>
+            }
+        </div>
+        }
+    </section>
+
+    <!-- Start Game -->
+    <section class="start-game-section">
+        @if (!canStartGame()) {
+        <p class="requirement-text">
+            Adicione pelo menos {{ config().minPlayers }} jogadores para iniciar.
+        </p>
+        }
+        <app-action-btn label="Iniciar Jogo" variant="primary" size="lg" [disabled]="!canStartGame()"
+            (btnClick)="startGame()" />
+    </section>
+</div>
